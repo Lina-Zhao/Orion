@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+/.pnpm-store/
+package-lock.json
+pnpm-lock.yaml
+.pnpm/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+.turbo/
+bin/
+obj/
+
+# .NET specific
+*.dll
+*.exe
+*.pdb
+*.log
+*.trx
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE caches
+.eslintcache
+.stylelintcache
