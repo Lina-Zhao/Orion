@@ -1,0 +1,23 @@
+#!/bin/sh
+
+pnpm exec commitlint --edit "$1"
+status=$?
+
+if [ $status -ne 0 ]; then
+  echo "❌ Commit message rejected."
+  echo ""
+  echo "Please use Conventional Commits format:"
+  echo "  type(scope): subject"
+  echo ""
+  echo "Examples:"
+  echo "  feat(web): add Entra ID login"
+  echo "  fix(api): validate access token audience"
+  echo "  chore: update dependencies"
+  echo ""
+  echo "Tip: use interactive commit helper:"
+  echo "  pnpm commit"
+  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  echo ""
+fi
+
+exit $status
