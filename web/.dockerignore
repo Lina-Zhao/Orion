@@ -7,7 +7,6 @@
 # Dependencies (installed in container)
 
 node_modules
-pnpm-lock.yaml
 npm-lock.json
 yarn.lock
 
