@@ -1,0 +1,75 @@
+# Git and version control
+
+.git
+.gitignore
+.github
+
+# Dependencies (installed in container)
+
+node_modules
+pnpm-lock.yaml
+npm-lock.json
+yarn.lock
+
+# Build outputs (built in container)
+
+.next
+out
+dist
+build
+
+# Environment files
+
+.env
+.env.local
+.env.\*.local
+
+# Development files
+
+.vscode
+.idea
+_.log
+_.swp
+\*.swo
+coverage
+.eslintcache
+.turbo
+
+# OS specific
+
+.DS_Store
+Thumbs.db
+\*.pem
+
+# Documentation
+
+\*.md
+docs
+README.md
+
+# CI/CD
+
+.github
+.gitlab-ci.yml
+.circleci
+
+# Test files (not needed in production)
+
+_.test.ts
+_.test.tsx
+_.spec.ts
+_.spec.tsx
+**tests**
+.jest
+
+# Non-essential configs
+
+docker-compose.yml
+Dockerfile
+.dockerignore
+nginx.conf
+
+# Package manager specific
+
+.npmrc
+.pnpmfile.cjs
