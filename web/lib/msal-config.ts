@@ -9,7 +9,6 @@ const msalConfig: Configuration = {
   },
   cache: {
     cacheLocation: BrowserCacheLocation.LocalStorage,
-    storeAuthStateInCookie: false,
   },
 };
 
