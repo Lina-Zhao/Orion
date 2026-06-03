@@ -36,9 +36,10 @@ public class AppDbContext : DbContext
             entity.Property(e => e.Title).HasMaxLength(512).IsRequired();
             entity.Property(e => e.Content).IsRequired();
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("GETUTCDATE()");
+            entity.Property(e => e.Status).HasDefaultValue(ItemStatus.Active);
 
             entity.HasOne(e => e.CreatedByUser)
-                .WithMany(u => u.AuditLogs)
+                .WithMany()
                 .HasForeignKey(e => e.CreatedByUserId)
                 .OnDelete(DeleteBehavior.Restrict);
 

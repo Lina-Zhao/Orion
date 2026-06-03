@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth, useFetchProfile, ApiUser } from "@/lib/hooks";
+
 import { apiClient, Item } from "@/lib/api";
+import { ApiUser,useAuth, useFetchProfile } from "@/lib/hooks";
+import { canArchive,normalizeStatus } from "@/lib/itemStatus";
+import { canWrite } from "@/lib/rbac";
+
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -120,6 +124,21 @@ export default function Home() {
     }
   };
 
+  const handleArchiveItem = async (id: number) => {
+    if (!apiAccessToken || !confirm("Archive this item?")) return;
+
+    try {
+      setLoading(true);
+      await apiClient.archiveItem(apiAccessToken, id);
+      await loadItems();
+      setApiError(null);
+    } catch (err) {
+      setApiError(err instanceof Error ? err.message : "Failed to archive item");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const startEdit = (item: Item) => {
     setEditingId(item.id);
     setEditTitle(item.title);
@@ -175,7 +194,7 @@ export default function Home() {
       {error && <div className={styles.error}>{error}</div>}
       {apiError && <div className={styles.error}>{apiError}</div>}
 
-      {apiUser?.role === "ItemsReadWrite" && (
+      {canWrite(apiUser?.role) && (
         <div className={styles.createSection}>
           <h2>Create New Item</h2>
           <input
@@ -246,9 +265,15 @@ export default function Home() {
                     <h3>{item.title}</h3>
                     <p>{item.content}</p>
                     <p className={styles.itemMeta}>
+                      Status:{" "}
+                      <span className={styles.statusBadge}>
+                        {normalizeStatus(item.status)}
+                      </span>
+                    </p>
+                    <p className={styles.itemMeta}>
                       Created by {item.createdBy} on {new Date(item.createdAt).toLocaleDateString()}
                     </p>
-                    {apiUser?.role === "ItemsReadWrite" && (
+                    {canWrite(apiUser?.role) && (
                       <div className={styles.itemActions}>
                         <button
                           onClick={() => startEdit(item)}
@@ -257,6 +282,15 @@ export default function Home() {
                         >
                           Edit
                         </button>
+                        {canArchive(apiUser?.role, item.status) && (
+                          <button
+                            onClick={() => handleArchiveItem(item.id)}
+                            disabled={loading}
+                            className={styles.editButton}
+                          >
+                            Archive
+                          </button>
+                        )}
                         <button
                           onClick={() => handleDeleteItem(item.id)}
                           disabled={loading}

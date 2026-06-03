@@ -36,7 +36,8 @@ public class ItemsController : ControllerBase
                 i.Content,
                 CreatedBy = i.CreatedByUser!.Name,
                 i.CreatedAt,
-                UpdatedAt = i.UpdatedAt
+                UpdatedAt = i.UpdatedAt,
+                i.Status
             })
             .ToListAsync();
 
@@ -58,7 +59,8 @@ public class ItemsController : ControllerBase
                 i.Content,
                 CreatedBy = i.CreatedByUser!.Name,
                 i.CreatedAt,
-                UpdatedAt = i.UpdatedAt
+                UpdatedAt = i.UpdatedAt,
+                i.Status
             })
             .FirstOrDefaultAsync();
 
@@ -173,6 +175,44 @@ public class ItemsController : ControllerBase
         await _db.SaveChangesAsync();
 
         return NoContent();
+    }
+
+    [HttpPut("{id}/archive")]
+    public async Task<IActionResult> ArchiveItem(int id)
+    {
+        if (_userContext.CurrentUser == null)
+            return Unauthorized();
+
+        if (_userContext.CurrentUser.Role != UserRole.ItemsReadWrite)
+            return Forbid("Only users with Items.ReadWrite role can archive items");
+
+        var item = await _db.Items.FindAsync(id);
+        if (item == null)
+            return NotFound();
+
+        var oldStatus = item.Status;
+
+        item.Status = ItemStatus.Archived;
+        item.UpdatedByUserId = _userContext.CurrentUser.Id;
+        item.UpdatedAt = DateTime.UtcNow;
+
+        _db.Items.Update(item);
+        await _db.SaveChangesAsync();
+
+        // Audit log
+        var auditLog = new AuditLog
+        {
+            ActorUserId = _userContext.CurrentUser.Id,
+            Action = "Archive",
+            Entity = "Item",
+            EntityId = item.Id,
+            Payload = JsonSerializer.Serialize(new { old = oldStatus.ToString(), @new = item.Status.ToString() }),
+            CreatedAt = DateTime.UtcNow
+        };
+        _db.AuditLogs.Add(auditLog);
+        await _db.SaveChangesAsync();
+
+        return Ok(new { item.Id, item.Title, item.Content, item.Status });
     }
 }
 

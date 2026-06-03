@@ -9,8 +9,15 @@ public class Item
     public DateTime CreatedAt { get; set; }
     public int? UpdatedByUserId { get; set; }
     public DateTime? UpdatedAt { get; set; }
+    public ItemStatus Status { get; set; }
 
     // Navigation
     public AppUser? CreatedByUser { get; set; }
     public AppUser? UpdatedByUser { get; set; }
+}
+
+public enum ItemStatus
+{
+    Active = 0,
+    Archived = 1
 }

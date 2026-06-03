@@ -7,6 +7,10 @@ export interface Item {
   createdBy: string;
   createdAt: string;
   updatedAt?: string;
+  // Serialized from the C# ItemStatus enum. Arrives as a number (0=Active,
+  // 1=Archived) since no JsonStringEnumConverter is configured server-side,
+  // but the string form is accepted defensively. See lib/itemStatus.ts.
+  status?: number | string;
 }
 
 export interface ApiUser {
@@ -89,5 +93,9 @@ export const apiClient = {
 
   async deleteItem(accessToken: string, id: number): Promise<void> {
     return makeRequest("DELETE", `/api/items/${id}`, accessToken);
+  },
+
+  async archiveItem(accessToken: string, id: number): Promise<Item> {
+    return makeRequest("PUT", `/api/items/${id}/archive`, accessToken);
   },
 };

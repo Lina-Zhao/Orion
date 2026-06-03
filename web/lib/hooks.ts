@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { AccountInfo, AuthenticationResult } from "@azure/msal-browser";
+
 import { pca, scopes } from "./msal-config";
 
 export interface UserProfile {
