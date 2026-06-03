@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh .claude/hooks/format-on-edit.sh"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_TOOL_FILE_PATH:-}\"; case \"$f\" in */bin/*|*/obj/*|*/.next/*|*/node_modules/*) echo '{\"decision\":\"block\",\"reason\":\"refusing to edit generated/build output\"}'; exit 0;; esac"
+          }
+        ]
+      }
+    ]
+  }
+}

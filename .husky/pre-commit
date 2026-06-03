@@ -1,2 +1,9 @@
 #!/bin/sh
-exit 0
+# Quality gate: fast checks before every commit.
+set -e
+
+echo "▶ web lint + tests"
+( cd web && pnpm lint && pnpm test )
+
+echo "▶ server tests"
+dotnet test server.Tests/server.Tests.csproj --nologo -v q
